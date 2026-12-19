@@ -2,7 +2,7 @@
 
 int main()
 {
-    InitWindow(1280, 720, "My First 2D Game");
+    InitWindow(1280, 720, "Learning 2D Coordinates");
 
     SetTargetFPS(60);
 
@@ -12,7 +12,13 @@ int main()
 
         ClearBackground(BLACK);
 
-        DrawText("Congrats! Your first game window!", 480, 365, 20, WHITE);
+        DrawRectangle(300, 200, 100, 80, GREEN);
+
+        DrawCircle(800, 400, 60, PINK);
+
+        DrawText("Rectangle", 300, 175, 20, WHITE);
+
+        DrawText("Circle", 755, 310, 30, WHITE);
 
         EndDrawing();
     }
