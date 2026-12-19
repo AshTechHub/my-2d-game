@@ -2,23 +2,42 @@
 
 int main()
 {
-    InitWindow(1280, 720, "Learning 2D Coordinates");
+    InitWindow(1280,720,"First movable object!");
 
     SetTargetFPS(60);
 
+    int playerX=300;
+    int playerY=400;
+
     while(!WindowShouldClose())
     {
+        if(IsKeyDown(KEY_UP) || IsKeyDown(KEY_W))
+        {
+            playerY-=10;
+        }
+
+        if(IsKeyDown(KEY_DOWN) || IsKeyDown(KEY_S))
+        {
+            playerY+=10;
+        }
+
+        if(IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_A))
+        {
+            playerX-=10;
+        }
+
+        if(IsKeyDown(KEY_RIGHT) || IsKeyDown(KEY_D))
+        {
+            playerX+=10;
+        }
+
         BeginDrawing();
 
-        ClearBackground(BLACK);
+        ClearBackground(SKYBLUE);
 
-        DrawRectangle(300, 200, 100, 80, GREEN);
+        DrawRectangle(playerX,playerY,200,100,DARKBLUE);
 
-        DrawCircle(800, 400, 60, PINK);
-
-        DrawText("Rectangle", 300, 175, 20, WHITE);
-
-        DrawText("Circle", 755, 310, 30, WHITE);
+        DrawText("Use Arrow/WASD Keys to move the rectangle", 20,20,25,BLACK);
 
         EndDrawing();
     }
