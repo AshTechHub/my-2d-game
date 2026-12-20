@@ -4,33 +4,40 @@
 
 enum GameState
 {
-    MENU, PLAYING, GAME_OVER
+    MENU,
+    PLAYING, 
+    COUNTDOWN,
+    GAME_OVER
 };
 
 int main()
 {
 
-    InitWindow(1280, 720, "Restart everything");
+    InitWindow(1280, 720, "First EVER GAME?");
 
     SetTargetFPS(60);
+
+    GameState currentState = MENU;
 
     Vector2 playerPosition{550.0f, 550.0f};
 
     const float playerWidth = 100.0f;
     const float playerHeight = 100.0f;
 
-    const float speed = 350.0f;
+    Rectangle playerRectangle{playerPosition.x, playerPosition.y, playerWidth, playerHeight};   
+
+    const float speed = 400.0f;
 
     //Rectangle obstacle = {900.0f, 0.0f, 120.0f, 120.0f};
     Rectangle obstacle[obstnumber] = {
-        {800.0f, -120.0f, 100.0f, 120.0f,},
-        {300.0f, -400.0f, 10.0f, 150.0f},
-        {500.0f, -700.0f, 120.0f, 20.0f},
-        {1000.0f, -1500.0f, 150.0f, 300.0f},
-        {100.0f, -200.0f, 400.0f, 80.0f}
+        {800.0f, -300.0f, 100.0f, 120.0f,},
+        {300.0f, -550.0f, 10.0f, 150.0f},
+        {500.0f, -750.0f, 120.0f, 20.0f},
+        {1000.0f, -950.0f, 150.0f, 300.0f},
+        {100.0f, -1250.0f, 400.0f, 80.0f}
     };
 
-    const float InitObstacleSpeed = 250.0f; 
+    const float InitObstacleSpeed = 180.0f; 
 
     float obstacleSpeed = 0.0f;
 
@@ -40,21 +47,46 @@ int main()
 
     float survivalTime = 0.0f;
 
+    float countdown = 3.0f;
+
     int score = 0;
 
-    bool gameOver = false;
+    int highScore = 0;
 
     while(!WindowShouldClose())
     {
         float deltaTime = GetFrameTime();
-            
-        Rectangle playerRectangle{playerPosition.x, playerPosition.y, playerWidth, playerHeight};
 
-        if(!gameOver)
+        if(currentState == MENU)
         {
+            if(IsKeyPressed(KEY_ENTER))
+            {
+                currentState = COUNTDOWN;
+                countdown = 3.0f;
+            }
+        }
+
+        else if(currentState == COUNTDOWN)
+        {
+            countdown -= deltaTime;
+                
+            if(countdown <= 0.0f)
+            {
+                countdown = 0.0f;
+                currentState = PLAYING;
+            }
+        }
+
+        else if(currentState == PLAYING)
+        {         
             survivalTime += deltaTime;
 
             score = (int)(survivalTime * 100);
+
+            if(score > highScore)
+            {
+                highScore = score;
+            }
 
             obstacleSpeed = InitObstacleSpeed + (survivalTime * 10.0f);
 
@@ -73,7 +105,6 @@ int main()
                 }
             }
             
-        
             Vector2 direction{0.0f, 0.0f};
 
             if(IsKeyDown(KEY_UP) || IsKeyDown(KEY_W))
@@ -117,32 +148,53 @@ int main()
             {
                 if(CheckCollisionRecs(playerRectangle, obstacle[i]))
                 {
-                    gameOver = true;
+                    currentState = GAME_OVER;
                     break;
                 }
-            }
-        }        
-
+            }     
+        }
+            
         BeginDrawing();
 
         ClearBackground(BLUE);
 
-        DrawText(TextFormat("Time: %.1f", survivalTime), 20, 60, 25, WHITE);//optional
+        //DrawText(TextFormat("Time: %.1f", survivalTime), 20, 60, 25, WHITE);//optional
 
-        DrawText(TextFormat("Score: %d", score), 20, 90, 25, WHITE);
-
-        DrawRectangleRec(playerRectangle, DARKBLUE);
-
-        for(int i = 0 ; i < obstnumber; i++)
+        if(currentState == MENU)
         {
-            DrawRectangleRec(obstacle[i], obstacleColors[i]);
+            DrawText("DODGE THE BLOCKS", 350, 300, 50, WHITE);
+            DrawText("Press ENTER to play", 460, 400, 30, WHITE);        
         }
 
-        if(gameOver)
+        else if(currentState == COUNTDOWN)
+        {                
+            DrawText("Use WASD/ARROW keys to move", 10, 20, 25, WHITE);
+            DrawText(TextFormat("%d", (int)ceilf(countdown)), 610, 300, 80, WHITE);
+        }
+
+        else if(currentState == PLAYING)
         {
-            DrawText("GAME OVER!", 500, 300, 40, WHITE);
-            DrawText("Press R to restart the GAME...", 350, 350, 40, WHITE);
-            DrawText("Press Q to quit the GAME...", 380, 400, 40, WHITE);
+            DrawText("Use WASD/ARROW keys to move", 10, 20, 25, WHITE);
+
+            DrawText(TextFormat("High Score: %d", highScore), 10, 60, 30, GOLD);
+
+            DrawText(TextFormat("Score: %d", score), 10, 90, 30, WHITE);
+
+            DrawRectangleRec(playerRectangle, DARKBLUE);
+
+            for(int i = 0 ; i < obstnumber; i++)
+            {
+                DrawRectangleRec(obstacle[i], obstacleColors[i]);
+            }
+        }
+
+        else
+        {
+            DrawText(TextFormat("HIGH SCORE: %d", highScore), 445, 170, 42, ORANGE);
+            DrawText(TextFormat("SCORE: %d", score), 507, 250, 40, GOLD);
+            DrawText("GAME OVER!", 505, 320, 40, WHITE);
+            DrawText("Press R to restart the GAME...", 450, 400, 25, WHITE);
+            DrawText("Press Q to quit the GAME...", 480, 430, 25, WHITE);
 
             if(IsKeyPressed(KEY_Q))
             {
@@ -151,7 +203,8 @@ int main()
 
             if(IsKeyPressed(KEY_R))
             {
-                gameOver=false;
+                currentState = COUNTDOWN;
+                countdown = 3.0f;
 
                 survivalTime = 0.0f;
                 score = 0;
@@ -160,18 +213,18 @@ int main()
                 
                 playerPosition = {550.0f, 550.0f};
 
-                obstacle[0] = {800.0f, -120.0f, 100.0f, 120.0f,};
-                obstacle[1] = {300.0f, -400.0f, 10.0f, 150.0f};
-                obstacle[2] = {500.0f, -900.0f, 120.0f, 20.0f};
-                obstacle[3] = {500.0f, -700.0f, 120.0f, 20.0f};
-                obstacle[4] = {100.0f, -800.0f, 400.0f, 80.0f};
+                playerRectangle.x = playerPosition.x;
+                playerRectangle.y =  playerPosition.y;
+
+                obstacle[0] = {800.0f, -300.0f, 100.0f, 120.0f,};
+                obstacle[1] = {300.0f, -550.0f, 10.0f, 150.0f};
+                obstacle[2] = {500.0f, -750.0f, 120.0f, 20.0f};
+                obstacle[3] = {1000.0f, -950.0f, 150.0f, 300.0f};
+                obstacle[4] = {100.0f, -1250.0f, 400.0f, 80.0f};
             }
         }
 
-        DrawText("Use WASD/ARROW keys to move", 20, 20, 25, WHITE);
-
         EndDrawing();
- 
     }
 
     CloseWindow();
