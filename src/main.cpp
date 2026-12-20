@@ -4,20 +4,32 @@
 int main()
 {
 
-    InitWindow(1280, 720, "Vector and Movement");
+    InitWindow(1280, 720, "Dodge the blocks - Lesson 1");
 
     SetTargetFPS(60);
 
-    Vector2 playerPosition{300.0f, 400.0f};
+    Vector2 playerPosition{550.0f, 550.0f};
 
-    float playerWidth = 200.0f;
-    float playerHeight = 100.0f;
+    const float playerWidth = 200.0f;
+    const float playerHeight = 100.0f;
 
-    float speed = 300.0f;
+    const float speed = 300.0f;
+
+    Rectangle obstacle = {900.0f, 0.0f, 120.0f, 120.0f};
+
+    float obstacleSpeed = 300.0f; 
 
     while(!WindowShouldClose())
     {
         float deltaTime = GetFrameTime();
+
+        obstacle.y += obstacleSpeed * deltaTime;
+
+        if(obstacle.y > GetScreenWidth())
+        {
+            //obstacle.y = 0.0f;
+            obstacle.y = -obstacle.height;
+        }
     
         Vector2 direction{0.0f, 0.0f};
 
@@ -61,6 +73,8 @@ int main()
         Rectangle playerRectangle{playerPosition.x, playerPosition.y, playerWidth, playerHeight};
 
         DrawRectangleRec(playerRectangle, DARKBLUE);
+
+        DrawRectangleRec(obstacle, RED);
 
         DrawText("Use WASD/ARROW keys to move", 20, 20, 20, BLACK);
 
