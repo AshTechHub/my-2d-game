@@ -5,7 +5,7 @@
 int main()
 {
 
-    InitWindow(1280, 720, "Collision");
+    InitWindow(1280, 720, "Game Over");
 
     SetTargetFPS(60);
 
@@ -34,68 +34,73 @@ int main()
     while(!WindowShouldClose())
     {
         float deltaTime = GetFrameTime();
-
-        for(int i = 0; i < obstnumber; i++)
-        {
-            obstacle[i].y += obstacleSpeed * deltaTime;
-
-            if(obstacle[i].y > GetScreenHeight())
-            {
-                //obstacle.y = 0.0f;
-                obstacle[i].y = -obstacle[i].height;
-
-                obstacle[i].x = GetRandomValue(0, GetScreenWidth() - (int)obstacle[i].width);
-            }
-        }
-        
-    
-        Vector2 direction{0.0f, 0.0f};
-
-        if(IsKeyDown(KEY_UP) || IsKeyDown(KEY_W))
-        {
-            direction.y -= 1.0f;
-        }
-
-        if(IsKeyDown(KEY_DOWN) || IsKeyDown(KEY_S))
-        {
-            direction.y += 1.0f;
-        }
-
-        if(IsKeyDown(KEY_RIGHT)  || IsKeyDown(KEY_D))
-        {
-            direction.x += 1.0f;
-        }
-    
-        if(IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_A))
-        {
-            direction.x -= 1.0f;
-        }
-
-        if(Vector2Length(direction) > 0.0f)
-        {
-            direction =  Vector2Normalize(direction);
-        }
-
-        Vector2 movement = Vector2Scale(direction, speed * deltaTime);
-
-        playerPosition = Vector2Add(playerPosition, movement);
-
-        playerPosition.x = Clamp(playerPosition.x, 0.0f, GetScreenWidth() - playerWidth);
-
-        playerPosition.y = Clamp(playerPosition.y, 0.0f, GetScreenHeight() - playerHeight);
-
+            
         Rectangle playerRectangle{playerPosition.x, playerPosition.y, playerWidth, playerHeight};
 
-        bool collision = false;
-
-        for(int i=0; i<obstnumber; i++)
+        if(!gameOver)
         {
-            if(CheckCollisionRecs(playerRectangle, obstacle[i]))
+            for(int i = 0; i < obstnumber; i++)
             {
-                collision = true;
-                break;
+                obstacle[i].y += obstacleSpeed * deltaTime;
+
+                if(obstacle[i].y > GetScreenHeight())
+                {
+                    //obstacle.y = 0.0f;
+                    obstacle[i].y = -obstacle[i].height;
+
+                    obstacle[i].x = GetRandomValue(0, GetScreenWidth() - (int)obstacle[i].width);
+                }
             }
-        }
+            
+        
+            Vector2 direction{0.0f, 0.0f};
+
+            if(IsKeyDown(KEY_UP) || IsKeyDown(KEY_W))
+            {
+                direction.y -= 1.0f;
+            }
+
+            if(IsKeyDown(KEY_DOWN) || IsKeyDown(KEY_S))
+            {
+                direction.y += 1.0f;
+            }
+
+            if(IsKeyDown(KEY_RIGHT)  || IsKeyDown(KEY_D))
+            {
+                direction.x += 1.0f;
+            }
+        
+            if(IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_A))
+            {
+                direction.x -= 1.0f;
+            }
+
+            if(Vector2Length(direction) > 0.0f)
+            {
+                direction =  Vector2Normalize(direction);
+            }
+
+            Vector2 movement = Vector2Scale(direction, speed * deltaTime);
+
+            playerPosition = Vector2Add(playerPosition, movement);
+
+            playerPosition.x = Clamp(playerPosition.x, 0.0f, GetScreenWidth() - playerWidth);
+
+            playerPosition.y = Clamp(playerPosition.y, 0.0f, GetScreenHeight() - playerHeight);
+
+            playerRectangle.x = playerPosition.x;
+
+            playerRectangle.y = playerPosition.y;
+
+            for(int i=0; i<obstnumber; i++)
+            {
+                if(CheckCollisionRecs(playerRectangle, obstacle[i]))
+                {
+                    gameOver = true;
+                    break;
+                }
+            }
+        }        
 
         BeginDrawing();
 
@@ -103,15 +108,14 @@ int main()
 
         DrawRectangleRec(playerRectangle, DARKBLUE);
 
-        for(int i =0 ; i < obstnumber; i++)
+        for(int i = 0 ; i < obstnumber; i++)
         {
             DrawRectangleRec(obstacle[i], obstacleColors[i]);
         }
 
-        if(collision)
+        if(gameOver)
         {
             DrawText("GAME OVER!", 500, 300, 40, WHITE);
-            gameOver = true;
         }
 
         DrawText("Use WASD/ARROW keys to move", 20, 20, 20, BLACK);
