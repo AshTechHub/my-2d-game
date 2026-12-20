@@ -2,6 +2,11 @@
 #include "raymath.h"
 #define obstnumber 5
 
+enum GameState
+{
+    MENU, PLAYING, GAME_OVER
+};
+
 int main()
 {
 
@@ -155,10 +160,10 @@ int main()
                 
                 playerPosition = {550.0f, 550.0f};
 
-                obstacle[0] = {900.0f, -500.0f, 100.0f, 120.0f};
-                obstacle[1] = {200.0f, -700.0f, 10.0f, 150.0f};
+                obstacle[0] = {800.0f, -120.0f, 100.0f, 120.0f,};
+                obstacle[1] = {300.0f, -400.0f, 10.0f, 150.0f};
                 obstacle[2] = {500.0f, -900.0f, 120.0f, 20.0f};
-                obstacle[3] = {1000.0f, -1700.0f, 150.0f, 300.0f};
+                obstacle[3] = {500.0f, -700.0f, 120.0f, 20.0f};
                 obstacle[4] = {100.0f, -800.0f, 400.0f, 80.0f};
             }
         }

@@ -25,7 +25,7 @@ FetchContent_MakeAvailable(raylib)
 
 # Create our game executable
 add_executable(my-2d-game
-    src/main.cpp
+    src/test.cpp
 )
 
 # Connect Raylib to our game
