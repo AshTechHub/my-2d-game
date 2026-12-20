@@ -1,35 +1,41 @@
 #include "raylib.h"
 #include "raymath.h"
-#define obstnumber 3
+#define obstnumber 5
 
 int main()
 {
 
-    InitWindow(1280, 720, "Game Over");
+    InitWindow(1280, 720, "Restart everything");
 
     SetTargetFPS(60);
 
     Vector2 playerPosition{550.0f, 550.0f};
 
-    const float playerWidth = 200.0f;
+    const float playerWidth = 100.0f;
     const float playerHeight = 100.0f;
 
-    const float speed = 300.0f;
+    const float speed = 350.0f;
 
     //Rectangle obstacle = {900.0f, 0.0f, 120.0f, 120.0f};
     Rectangle obstacle[obstnumber] = {
-        {900.0f, -120.0f, 100.0f, 120.0f,},
-        {200.0f, -400.0f, 10.0f, 150.0f},
-        {500.0f, -700.0f, 120.0f, 20.0f}
+        {800.0f, -120.0f, 100.0f, 120.0f,},
+        {300.0f, -400.0f, 10.0f, 150.0f},
+        {500.0f, -700.0f, 120.0f, 20.0f},
+        {1000.0f, -1500.0f, 150.0f, 300.0f},
+        {100.0f, -200.0f, 400.0f, 80.0f}
     };
 
-    float obstacleSpeed = 250.0f; 
+    const float InitObstacleSpeed = 250.0f; 
+
+    float obstacleSpeed = 0.0f;
 
     Color obstacleColors[obstnumber] ={
-        RED, GREEN, ORANGE
+        RED, GREEN, ORANGE, BLACK, VIOLET
     };
 
     float survivalTime = 0.0f;
+
+    int score = 0;
 
     bool gameOver = false;
 
@@ -42,6 +48,12 @@ int main()
         if(!gameOver)
         {
             survivalTime += deltaTime;
+
+            score = (int)(survivalTime * 100);
+
+            obstacleSpeed = InitObstacleSpeed + (survivalTime * 10.0f);
+
+            obstacleSpeed = Clamp(obstacleSpeed, InitObstacleSpeed, 600);
             
             for(int i = 0; i < obstnumber; i++)
             {
@@ -110,7 +122,9 @@ int main()
 
         ClearBackground(BLUE);
 
-        DrawText(TextFormat("Time: %.1f", survivalTime), 20, 60, 25, WHITE);
+        DrawText(TextFormat("Time: %.1f", survivalTime), 20, 60, 25, WHITE);//optional
+
+        DrawText(TextFormat("Score: %d", score), 20, 90, 25, WHITE);
 
         DrawRectangleRec(playerRectangle, DARKBLUE);
 
@@ -123,18 +137,29 @@ int main()
         {
             DrawText("GAME OVER!", 500, 300, 40, WHITE);
             DrawText("Press R to restart the GAME...", 350, 350, 40, WHITE);
-            
+            DrawText("Press Q to quit the GAME...", 380, 400, 40, WHITE);
+
+            if(IsKeyPressed(KEY_Q))
+            {
+                break;
+            }
+
             if(IsKeyPressed(KEY_R))
             {
                 gameOver=false;
 
                 survivalTime = 0.0f;
+                score = 0;
+
+                obstacleSpeed = InitObstacleSpeed;
                 
                 playerPosition = {550.0f, 550.0f};
 
-                obstacle[0] = {900.0f, -120.0f, 100.0f, 120.0f};
-                obstacle[1] = {200.0f, -400.0f, 10.0f, 150.0f};
-                obstacle[2] = {500.0f, -700.0f, 120.0f, 20.0f};
+                obstacle[0] = {900.0f, -500.0f, 100.0f, 120.0f};
+                obstacle[1] = {200.0f, -700.0f, 10.0f, 150.0f};
+                obstacle[2] = {500.0f, -900.0f, 120.0f, 20.0f};
+                obstacle[3] = {1000.0f, -1700.0f, 150.0f, 300.0f};
+                obstacle[4] = {100.0f, -800.0f, 400.0f, 80.0f};
             }
         }
 
