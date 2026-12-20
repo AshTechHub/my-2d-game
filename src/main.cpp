@@ -4,7 +4,7 @@
 int main()
 {
 
-    InitWindow(1280, 720, "Dodge the blocks - Lesson 1");
+    InitWindow(1280, 720, "Random X positon");
 
     SetTargetFPS(60);
 
@@ -25,10 +25,12 @@ int main()
 
         obstacle.y += obstacleSpeed * deltaTime;
 
-        if(obstacle.y > GetScreenWidth())
+        if(obstacle.y > GetScreenHeight())
         {
             //obstacle.y = 0.0f;
             obstacle.y = -obstacle.height;
+
+            obstacle.x = GetRandomValue(0, GetScreenWidth() - (int)obstacle.width);
         }
     
         Vector2 direction{0.0f, 0.0f};
