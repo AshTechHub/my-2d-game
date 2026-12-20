@@ -29,6 +29,8 @@ int main()
         RED, GREEN, ORANGE
     };
 
+    float survivalTime = 0.0f;
+
     bool gameOver = false;
 
     while(!WindowShouldClose())
@@ -39,6 +41,8 @@ int main()
 
         if(!gameOver)
         {
+            survivalTime += deltaTime;
+            
             for(int i = 0; i < obstnumber; i++)
             {
                 obstacle[i].y += obstacleSpeed * deltaTime;
@@ -106,6 +110,8 @@ int main()
 
         ClearBackground(BLUE);
 
+        DrawText(TextFormat("Time: %.1f", survivalTime), 20, 60, 25, WHITE);
+
         DrawRectangleRec(playerRectangle, DARKBLUE);
 
         for(int i = 0 ; i < obstnumber; i++)
@@ -116,9 +122,23 @@ int main()
         if(gameOver)
         {
             DrawText("GAME OVER!", 500, 300, 40, WHITE);
+            DrawText("Press R to restart the GAME...", 350, 350, 40, WHITE);
+            
+            if(IsKeyPressed(KEY_R))
+            {
+                gameOver=false;
+
+                survivalTime = 0.0f;
+                
+                playerPosition = {550.0f, 550.0f};
+
+                obstacle[0] = {900.0f, -120.0f, 100.0f, 120.0f};
+                obstacle[1] = {200.0f, -400.0f, 10.0f, 150.0f};
+                obstacle[2] = {500.0f, -700.0f, 120.0f, 20.0f};
+            }
         }
 
-        DrawText("Use WASD/ARROW keys to move", 20, 20, 20, BLACK);
+        DrawText("Use WASD/ARROW keys to move", 20, 20, 25, WHITE);
 
         EndDrawing();
  
