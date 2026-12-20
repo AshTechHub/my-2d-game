@@ -1,10 +1,11 @@
 #include "raylib.h"
 #include "raymath.h"
+#define obstnumber 3
 
 int main()
 {
 
-    InitWindow(1280, 720, "Random X positon");
+    InitWindow(1280, 720, "Collision");
 
     SetTargetFPS(60);
 
@@ -15,23 +16,38 @@ int main()
 
     const float speed = 300.0f;
 
-    Rectangle obstacle = {900.0f, 0.0f, 120.0f, 120.0f};
+    //Rectangle obstacle = {900.0f, 0.0f, 120.0f, 120.0f};
+    Rectangle obstacle[obstnumber] = {
+        {900.0f, -120.0f, 100.0f, 120.0f,},
+        {200.0f, -400.0f, 10.0f, 150.0f},
+        {500.0f, -700.0f, 120.0f, 20.0f}
+    };
 
-    float obstacleSpeed = 300.0f; 
+    float obstacleSpeed = 250.0f; 
+
+    Color obstacleColors[obstnumber] ={
+        RED, GREEN, ORANGE
+    };
+
+    bool gameOver = false;
 
     while(!WindowShouldClose())
     {
         float deltaTime = GetFrameTime();
 
-        obstacle.y += obstacleSpeed * deltaTime;
-
-        if(obstacle.y > GetScreenHeight())
+        for(int i = 0; i < obstnumber; i++)
         {
-            //obstacle.y = 0.0f;
-            obstacle.y = -obstacle.height;
+            obstacle[i].y += obstacleSpeed * deltaTime;
 
-            obstacle.x = GetRandomValue(0, GetScreenWidth() - (int)obstacle.width);
+            if(obstacle[i].y > GetScreenHeight())
+            {
+                //obstacle.y = 0.0f;
+                obstacle[i].y = -obstacle[i].height;
+
+                obstacle[i].x = GetRandomValue(0, GetScreenWidth() - (int)obstacle[i].width);
+            }
         }
+        
     
         Vector2 direction{0.0f, 0.0f};
 
@@ -68,15 +84,35 @@ int main()
 
         playerPosition.y = Clamp(playerPosition.y, 0.0f, GetScreenHeight() - playerHeight);
 
+        Rectangle playerRectangle{playerPosition.x, playerPosition.y, playerWidth, playerHeight};
+
+        bool collision = false;
+
+        for(int i=0; i<obstnumber; i++)
+        {
+            if(CheckCollisionRecs(playerRectangle, obstacle[i]))
+            {
+                collision = true;
+                break;
+            }
+        }
+
         BeginDrawing();
 
         ClearBackground(BLUE);
 
-        Rectangle playerRectangle{playerPosition.x, playerPosition.y, playerWidth, playerHeight};
-
         DrawRectangleRec(playerRectangle, DARKBLUE);
 
-        DrawRectangleRec(obstacle, RED);
+        for(int i =0 ; i < obstnumber; i++)
+        {
+            DrawRectangleRec(obstacle[i], obstacleColors[i]);
+        }
+
+        if(collision)
+        {
+            DrawText("GAME OVER!", 500, 300, 40, WHITE);
+            gameOver = true;
+        }
 
         DrawText("Use WASD/ARROW keys to move", 20, 20, 20, BLACK);
 
